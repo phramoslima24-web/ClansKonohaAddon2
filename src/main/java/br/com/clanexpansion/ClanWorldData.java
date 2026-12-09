@@ -4,7 +4,6 @@ import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.util.datafix.DataFixTypes;
 
 /** World-persistent addon state: generated districts, clan leaders and event cooldowns. */
 public final class ClanWorldData extends SavedData {
@@ -20,8 +19,9 @@ public final class ClanWorldData extends SavedData {
     @Override public CompoundTag save(CompoundTag tag) { tag.merge(state.copy()); return tag; }
     public static ClanWorldData get(ServerLevel level) {
         ServerLevel overworld = level.getServer().overworld();
+        // Forge/Minecraft 1.20.1 API: computeIfAbsent(loadFunction, constructor, id).
         return overworld.getDataStorage().computeIfAbsent(
-            new SavedData.Factory<>(ClanWorldData::new, ClanWorldData::load, DataFixTypes.LEVEL), ID);
+            ClanWorldData::load, ClanWorldData::new, ID);
     }
     public boolean districtGenerated(String key) { return state.getBoolean("district_" + key); }
     public void setDistrictGenerated(String key) { state.putBoolean("district_" + key, true); setDirty(); }

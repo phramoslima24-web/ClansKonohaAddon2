@@ -98,12 +98,12 @@ public final class ClanWorldSystem {
         };
     }
 
-    private static boolean replaceable(BlockState s) { return s.isAir() || s.is(Blocks.SHORT_GRASS) || s.is(Blocks.TALL_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.DEAD_BUSH) || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.DIRT) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.PODZOL); }
+    private static boolean replaceable(BlockState s) { return s.isAir() || s.is(Blocks.GRASS) || s.is(Blocks.TALL_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.DEAD_BUSH) || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.DIRT) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.PODZOL); }
     private static void safeSet(ServerLevel level, BlockPos pos, BlockState state) {
         if (replaceable(level.getBlockState(pos))) level.setBlock(pos, state, 3);
     }
     private static boolean safeForTemplate(BlockState state) {
-        return state.isAir() || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
+        return state.isAir() || state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
                 || state.is(Blocks.DEAD_BUSH) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT)
                 || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.PODZOL) || state.is(Blocks.ROOTED_DIRT);
     }
