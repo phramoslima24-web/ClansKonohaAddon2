@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'br.com.clanexpansion'
-version = '0.1.0'
+version = '0.3.0'
 base {
     archivesName = 'NarutoTo_ClanExpansion'
 }
@@ -52,7 +52,7 @@ tasks.named('processResources', ProcessResources).configure {
             mod_license: 'All Rights Reserved',
             mod_version: project.version,
             mod_authors: 'ClanExpansion Team',
-            mod_description: 'Independent clan progression addon for NarutoTo.'
+            mod_description: 'Clan progression and reputation addon for NarutoTo 0.4.1.'
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/mods.toml']) {

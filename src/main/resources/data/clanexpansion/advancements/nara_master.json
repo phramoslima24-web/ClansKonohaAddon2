@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:black_wool"
+    },
+    "title": {
+      "text": "Mestre das Sombras"
+    },
+    "description": {
+      "text": "Desbloqueie toda a árvore Nara."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -69,6 +69,7 @@ public final class ClanProfile {
     public static void addReputation(ServerPlayer player, String key, int amount) {
         CompoundTag tag = data(player);
         tag.putInt(key, Math.max(-1000, Math.min(1000, tag.getInt(key) + amount)));
+        if ("worldFame".equals(key) && tag.getInt(key) >= 500) ClanAchievements.award(player,"world_legend");
     }
 
     public static void setClan(ServerPlayer player, String clan) {

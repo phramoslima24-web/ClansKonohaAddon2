@@ -12,7 +12,7 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
 modId="forge"
 mandatory=true
-versionRange="[47,)"
+versionRange="[47,48)"
 ordering="AFTER"
 side="BOTH"
 
@@ -26,6 +26,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="narutoto"
 mandatory=true
-versionRange="[0.4.1,)"
+versionRange="[0.4.1,0.5)"
 ordering="AFTER"
 side="BOTH"

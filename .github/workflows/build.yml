@@ -2,7 +2,7 @@ name: Build NarutoTo ClanExpansion
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ main, master ]
   pull_request:
   workflow_dispatch:
 
@@ -21,16 +21,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.8' 
+          gradle-version: '8.8'
 
-      - name: Build mod
+      - name: Build addon
         run: gradle --no-daemon clean build
 
-      - name: Upload mod artifact
+      - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: NarutoTo_ClanExpansion
