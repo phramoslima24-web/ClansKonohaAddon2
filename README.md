@@ -64,7 +64,10 @@ NarutoTo_ClanExpansion/
 3. Abra a aba **Actions**. O workflow *Build NarutoTo_ClanExpansion* roda sozinho a cada push (ou clique em **Run workflow**).
 4. Ao terminar (verde), abra a execucao e, em **Artifacts**, baixe **NarutoTo_ClanExpansion** (um ZIP contendo o `.jar`).
    Extraia o ZIP: o arquivo `NarutoTo_ClanExpansion-1.0.0.jar` e o addon.
-5. Se o build falhar, abra o passo "Compilar" e copie o erro: e a forma mais rapida de eu corrigir.
+5. **Importante ao atualizar:** apague do repositorio os arquivos antigos antes de enviar a versao nova
+   (`git rm -r .` e depois copie esta pasta), e remova o `.jar` antigo da pasta `mods/`. O build agora falha com mensagem
+   clara se sobrar mais de um `@Mod` ou `mods.toml` (era a causa do erro `mods.toml missing metadata for modid clanexpansion`).
+6. Se o build falhar, abra o passo "Compilar" e copie o erro: e a forma mais rapida de eu corrigir.
 
 ## Instalar
 

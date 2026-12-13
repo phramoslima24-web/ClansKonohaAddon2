@@ -11,7 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 
 /** Addon independente: integra-se ao NarutoTo apenas em tempo de execucao (registry, tags, reflexao). */
-@Mod(ClanExpansionMod.MODID)
+@Mod("narutoto_clanexpansion")
 public class ClanExpansionMod {
     public static final String MODID = "narutoto_clanexpansion";
 
