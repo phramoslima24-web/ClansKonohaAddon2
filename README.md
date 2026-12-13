@@ -1,113 +1,101 @@
-# NarutoTo_ClanExpansion — 0.3.0
+# NarutoTo_ClanExpansion
 
-Addon independente para **NarutoTo 0.4.1**, Minecraft **1.20.1**, Forge **47.x** e Java **17**. O JAR original não é alterado.
+Addon **independente** para o mod **NarutoTo** (Minecraft 1.20.1 / Forge 47). Adiciona um sistema completo de clas:
+**Uchiha, Uzumaki, Hyuga e Nara**, com bairros em Konoha, NPCs, hierarquia, missoes, reputacao, sucessao, tecnicas, conquistas e eventos.
 
-## Integração confirmada nos arquivos de referência
+Nao modifica o JAR original, nao substitui nenhum arquivo do NarutoTo e nao copia o codigo dele.
 
-- O mod original declara `modId=narutoto`, versão `0.4.1`, Minecraft `1.20.1` e loader Forge `[47,)`.
-- Os arquivos fornecidos contêm os avanços `uchiha_clan`, `uzumaki_clan`, `hyuga_clan`, `nara_clan` e `jonin`.
-- Entidades registradas existentes: `uchiha_npc_1`, `uchiha_npc_2`, `uchiha_npc_3`, `hyuga_npc`, `konoha_genin`, `konoha_chunin`, `konoha_jonin` e `konoha_anbu`.
-- Não foram encontrados registros de entidades Nara ou Uzumaki no pacote 0.4.1. Para esses dois clãs, esta versão usa aldeões vanilla identificados por dados persistentes e nomes do clã.
-- As fontes incluem pools e estruturas da vila de Konoha. O addon detecta a estrutura registrada `narutoto:konoha_village` quando um jogador entra na área da estrutura.
+## Dados do projeto original (resultado da analise)
 
-## Funcionalidades desta versão
-
-### Bairros
-
-- Detecta a estrutura de Konoha existente; não substitui nem edita o JAR original.
-- Constrói quatro pequenos distritos em posições diferentes ao redor do centro da estrutura, um para cada clã.
-- Reutiliza os templates originais `narutoto:konoha_village_house1` a `house3` quando o espaço está livre; se o template não puder ser colocado, usa uma casa simples de reserva. Cada bairro também recebe pátio de treinamento, membros e guardas.
-- Só substitui ar e vegetação nos pontos de construção. Não substitui blocos sólidos existentes.
-- A geração é executada uma vez por mundo e registrada em `SavedData`.
-- Os distritos só são criados quando o jogador entra na área da estrutura de Konoha; não são gerados em qualquer ponto aleatório do mundo.
-
-### População e comportamento
-
-- Uchiha e Hyuga usam entidades já registradas pelo NarutoTo.
-- Nara e Uzumaki usam aldeões vanilla nomeados, com tags persistentes de clã, papel e hierarquia.
-- Cada bairro recebe líder, subchefe, guarda, moradores e um golem sentinela.
-- Membros próximos podem seguir o jogador quando a reputação é positiva; membros Uchiha/Hyuga podem receber alvo hostil quando o jogador é traidor. Sentinelas defendem o bairro.
-- `/clan convocar` manda membros próximos do clã seguirem o jogador.
-- A população de um clã se recompõe durante a missão de extermínio para permitir alcançar o objetivo 30/30 sem manter dezenas de NPCs carregados ao mesmo tempo.
-- A morte do líder NPC aciona sucessão para outro membro; se não houver outro, é criado um sucessor.
-
-### Progressão, reputação e missões
-
-- Clã detectado pelos avanços originais e perfil persistido no jogador.
-- Rank ninja independente do rank do clã.
-- Hierarquia: Recruta, Subchefe, Subchefe 2, Subchefe 3 e Líder.
-- Reputação separada com clã, Konoha e fama mundial.
-- `/clan contrato`: contrato de cinco criaturas hostis/nukenins.
-- `/clan missao`: proposta especial após avanço Jounin; `/clan missao aceitar` ou `/clan missao recusar`.
-- O extermínio exige 30 membros identificados do próprio clã; ao concluir, o jogador fica marcado como traidor e a reputação é alterada.
-- `/missao lider:Revolta_contra_a_vila`: líder inicia revolta e precisa derrotar 40 entidades registradas com ID `narutoto:konoha_*`.
-- `/clan promover`, `/clan lider` e `/clan desafiar` controlam progressão e liderança.
-- `/clan status` mostra rank, missões e reputações.
-
-### Técnicas
-
-A árvore possui quatro desbloqueios por clã, com requisitos de missões:
-
-- Uchiha: Sharingan, Katon, Genjutsu e Mangekyo.
-- Uzumaki: Correntes, Fuinjutsu, Vitalidade e Chakra.
-- Hyuga: Byakugan, Punho Gentil, Rotação e Hakke.
-- Nara: Kagemane, Kage Nui, Armadilha e Estratégia.
-
-Comandos: `/clan tecnica`, `/clan tecnica desbloquear <nome>` e `/clan tecnica usar <nome>`.
-
-**Nota técnica:** como o pacote de referência não expõe uma API pública estável para acionar todas as procedures de jutsu do MCreator, as técnicas novas deste addon usam efeitos vanilla como implementação funcional inicial. Elas não são apresentadas como os jutsus originais animados do NarutoTo e não substituem as técnicas já existentes.
-
-### Eventos e conquistas
-
-- Eventos periódicos: invasão de nukenins (4 pillagers marcados), torneio de treinamento e reunião dos representantes.
-- Dez avanços próprios do addon; os marcos principais são concedidos por código.
-- Os eventos usam um intervalo de mundo para evitar disparos constantes.
-
-## Comandos
-
-| Comando | Função |
+| Item | Valor |
 |---|---|
-| `/clan ajuda` | Lista comandos |
-| `/clan status` | Perfil, hierarquia, reputações e progresso |
-| `/clan contrato` | Inicia contrato de combate |
-| `/clan missao` | Recebe proposta especial, se Jounin |
-| `/clan missao aceitar` | Aceita a proposta |
-| `/clan missao recusar` | Recusa sem penalidade |
-| `/clan promover` | Avança a hierarquia conforme missões |
-| `/clan lider` | Assume a liderança após requisitos |
-| `/clan desafiar` | Desafio de liderança como Subchefe 3 |
-| `/clan convocar` | Convoca membros próximos |
-| `/clan tecnica` | Lista árvore de técnicas |
-| `/clan tecnica desbloquear <nome>` | Desbloqueia técnica conforme progresso |
-| `/clan tecnica usar <nome>` | Usa técnica desbloqueada |
-| `/missao lider:Revolta_contra_a_vila` | Inicia revolta como líder |
+| Minecraft | 1.20.1 |
+| Forge | 47.x (`loaderVersion [47,)`); o addon compila contra 1.20.1-47.3.0 |
+| Java | 17 |
+| Origem do mod | MCreator (pacote `net.mcreator.narutoto`), usa GeckoLib |
+| Clas no original | advancements `narutoto:uchiha_clan`, `uzumaki_clan`, `hyuga_clan`, `nara_clan` |
+| Rank ninja | variavel `show_rank` + advancements `narutoto:genin/chunin/jonin` |
+| Vila dos NPCs | tags de entidade `forge:konoha_ninja`, `forge:missing_nin`, `forge:bad_ninja`, ... |
+| Konoha | structure jigsaw `narutoto:konoha_village` (casas `konoha_village_house1..5`) |
+| Tecnicas | pergaminhos (`narutoto:*_scroll`) |
 
-## Limitações conhecidas — leitura importante
+## Como o addon se integra (sem duplicar nada)
 
-Esta é uma expansão funcional ampla, mas não equivale a um sistema de RPG completo com diálogos e integração interna com cada procedure do MCreator:
+* **Sem dependencia de compilacao do NarutoTo.** A integracao e feita em tempo de execucao por registry, tags, advancements e reflexao
+  (`NarutoBridge`). Por isso o repositorio **nao precisa** do JAR original e o build no GitHub nao quebra por mapeamentos.
+  Se algum campo do original mudar, o addon usa valores padrao em vez de travar.
+* **Casas:** os bairros usam os modelos originais `konoha_village_house1..4` (se nao carregarem, ha uma casa simples de reserva).
+* **NPCs:** reaproveita as entidades `uchiha_npc_*`, `hyuga_npc`, `konoha_jonin/chunin/genin` etc. com nomes, papel e comportamento do addon.
+* **Tecnicas:** cada no da arvore concede o **pergaminho original** do NarutoTo; nenhuma tecnica e recriada.
+* **Konoha na geracao:** o addon detecta a structure `narutoto:konoha_village` ao carregar o chunk e constroi os 4 bairros nos 4 cantos,
+  sem sobrepor pecas da vila, aos poucos (1 tarefa por tick, so com jogador por perto). Funciona em mundos ja existentes.
 
-1. Os bairros são construídos proceduralmente em volta da estrutura Konoha quando ela é detectada, não adicionados diretamente aos pools Jigsaw originais. As casas reaproveitam os templates já carregados do NarutoTo quando disponíveis. Isso evita sobrescrever os arquivos do NarutoTo.
-2. Nara e Uzumaki são aldeões vanilla nomeados; os arquivos 0.4.1 não fornecem entidades/modelos próprios desses clãs.
-3. O comportamento social é baseado em navegação, alvos e reputação. Não há diálogos ramificados, linguagem natural, nem sistema completo de relações entre todos os NPCs.
-4. As técnicas novas usam efeitos vanilla; a ativação das animações e procedures originais requereria integração com APIs internas do NarutoTo que não estão expostas como API pública.
-5. A revolta só contabiliza entidades com IDs de Konoha confirmados (`narutoto:konoha_*`). Outros NPCs sem identificação de facção não são contados para evitar falsos positivos.
-6. Os eventos implementados são invasão, torneio e reunião; não há uma guerra persistente entre todos os clãs ou uma simulação de vila completa.
-7. A sucessão automática cobre os líderes NPC criados pelo addon. A liderança do jogador é persistida separadamente.
+## Estrutura
 
-## Compilação pelo GitHub Actions
+```
+NarutoTo_ClanExpansion/
+├── .github/workflows/build.yml     # compilacao automatica (Java 17 + Gradle 8.1.1)
+├── build.gradle / settings.gradle / gradle.properties
+├── README.md
+└── src/main
+    ├── java/br/narutoto/clanexpansion
+    │   ├── ClanExpansionMod.java, ClanConfig.java
+    │   ├── clan/      Clan, ClanRank, ClanService, Promotion, Succession, Techniques, Achievements
+    │   ├── data/      NarutoBridge, PlayerProfile, District, ClanSavedData (salvo com o mundo)
+    │   ├── world/     VillageDetector, DistrictGenerator
+    │   ├── npc/       NpcManager, NpcEvents, ClanRelations, Dialogue, Role, goals/ (IA)
+    │   ├── mission/   MissionTemplate, MissionManager, SpecialMissions, KillTracker, MissionEvents
+    │   ├── event/     ClanEvents (eventos aleatorios + tick central)
+    │   └── command/   ClanCommands
+    └── resources     META-INF/mods.toml, pack.mcmeta
+```
 
-1. Extraia o ZIP.
-2. Crie um repositório GitHub e envie o conteúdo da pasta `NarutoTo_ClanExpansion` para a raiz do repositório (incluindo `.github`).
-3. Abra **Actions** e aguarde `Build NarutoTo ClanExpansion`.
-4. Quando terminar com sucesso, abra a execução e baixe o Artifact `NarutoTo_ClanExpansion`.
-5. Coloque o `.jar` em `mods` junto com `narutoto-0.4.1-forge-1.20.1.jar` e as dependências exigidas pelo mod original.
+## Dependencias
 
-## Dependências
+* Minecraft 1.20.1, Forge 1.20.1-47.3.0 (ForgeGradle 6.0, mapeamentos oficiais), Java 17, Gradle 8.1.1.
+* Em execucao: **NarutoTo 0.4.1 ou superior** (obrigatorio, declarado em `mods.toml`) e, por consequencia, as dependencias do NarutoTo (GeckoLib).
 
-- Minecraft 1.20.1
-- Forge 47.x (workflow compila contra 47.2.0)
-- Java 17
-- NarutoTo 0.4.1 (dependência obrigatória)
-- Dependências do próprio NarutoTo conforme a instalação do usuário (por exemplo GeckoLib/Photon/Pehkui/PlayerAnimator quando exigidas pela configuração do mod).
+## Compilar pelo GitHub Actions
 
-O projeto não inclui nem redistribui o JAR original. Nenhuma compilação local foi executada nesta entrega; o workflow do GitHub Actions é o caminho de verificação de build.
+1. Crie um repositorio no GitHub (ex.: `NarutoTo_ClanExpansion`).
+2. Envie **todo o conteudo desta pasta** (inclusive `.github/`) para a branch `main`:
+   `git init && git add . && git commit -m "ClanExpansion" && git branch -M main && git remote add origin <URL> && git push -u origin main`
+   (ou arraste os arquivos pela interface web; mantenha a pasta `.github/workflows/build.yml`).
+3. Abra a aba **Actions**. O workflow *Build NarutoTo_ClanExpansion* roda sozinho a cada push (ou clique em **Run workflow**).
+4. Ao terminar (verde), abra a execucao e, em **Artifacts**, baixe **NarutoTo_ClanExpansion** (um ZIP contendo o `.jar`).
+   Extraia o ZIP: o arquivo `NarutoTo_ClanExpansion-1.0.0.jar` e o addon.
+5. Se o build falhar, abra o passo "Compilar" e copie o erro: e a forma mais rapida de eu corrigir.
+
+## Instalar
+
+1. Instale Minecraft 1.20.1 + Forge 47.x.
+2. Coloque na pasta `mods/`: `narutoto-0_4_1-forge.jar` (original), GeckoLib (exigido pelo NarutoTo) e `NarutoTo_ClanExpansion-1.0.0.jar`.
+3. Em servidor dedicado, instale nos dois lados (servidor e clientes).
+4. Entre no mundo. Perto de uma Konoha, os bairros sao construidos aos poucos e os NPCs aparecem. (Admin: `/clan admin gerar`).
+
+## Como jogar
+
+* Seu cla e detectado pelo advancement do NarutoTo. Conversar (clique direito) com o **Lider** do bairro abre um menu clicavel no chat.
+* `/clan status`, `/clan missoes`, `/clan entregar`, `/clan promocao`, `/clan tecnicas`, `/clan treinar`, `/clan conquistas`
+* Lideranca: `/clan candidatar` (eleicao ou reconhecimento), `/clan desafiar` (duelo com o lider NPC), `/clan assumir` (cargo vago), `/clan abdicar`
+* **Extermínio do proprio cla (Jounin):** `/clan missão` -> aceitar/recusar. 30 membros; ao concluir o cla fica hostil para sempre, Konoha ama voce.
+* **Revolta (lider):** `/missão lider:Revolta contra a vila` -> derrote 40 ninjas de Konoha. `/clan lider convocar|dispensar|defesa|paz`.
+* Admin (op nivel 2): `/clan admin setclan|setrank|pontos|rep|resetar|gerar|evento|bairros`.
+
+## Regras principais
+
+* **Hierarquia:** Recruta, Subchefe, Subchefe 2, Subchefe 3, Lider; promocoes por missoes + reputacao + rank ninja.
+* **Reputacao independente:** Konoha, cla e fama mundial. Atacar membros do cla reduz a reputacao; chegar a -500 torna o cla hostil.
+* **Sucessao:** so existe um lider por cla. Lider NPC morto -> cargo vago por 2 minutos (jogador pode assumir), depois um Subchefe 3 NPC assume.
+* **Populacao limitada:** por bairro 1 lider, 3 subchefes, guardas e membros configuraveis; maximo de vilas com bairros configuravel.
+* **Salvamento:** perfis, lideres, bairros e guerras ficam no `SavedData` do mundo (`data/narutoto_clanexpansion.dat`).
+* **Configuracao:** `config/narutoto_clanexpansion-common.toml`.
+
+## Limitacoes honestas
+
+* **Nao compilado localmente** (voce pediu compilar no GitHub). O codigo passou numa checagem de sintaxe, mas so o primeiro build mostrara erros de API, se houver.
+* **Nara e Uzumaki nao tem modelos proprios** no NarutoTo: usam os modelos de ninja de Konoha com nomes/papeis proprios. Modelos novos exigiriam arte (GeckoLib).
+* **Interface em chat** (botoes clicaveis), nao telas customizadas: evita exigir codigo/arte de cliente.
+* **Tecnicas = pergaminhos originais.** Despertar do Sharingan/Byakugan continua sendo do NarutoTo; o addon exige isso para os nos avancados do Uchiha.
+* Bairros gerados em tempo de execucao (nao por datapack) para nao substituir arquivos do NarutoTo; sao construidos gradualmente quando ha jogador por perto.
+* Os NPCs originais `uchiha_npc_*`/`hyuga_npc` que ja nascem na vila tambem contam como membros do cla (hostilidade e extermínio).
