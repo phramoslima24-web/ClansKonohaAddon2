@@ -107,8 +107,15 @@ public final class Succession {
                 p.serverLevel().setBlock(origin.offset(x, y, z), edge || y == 0 ? Blocks.BEDROCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
             }
         }
-        p.teleportTo(p.serverLevel(), ax + 0.5, ay + 1, az + 0.5, p.getYRot(), p.getXRot());
-        leader.teleportTo(ax + 3.5, ay + 1, az + 0.5);
+        // Carrega o chunk da arena antes de mover qualquer entidade. Sem isso,
+        // um NPC distante pode continuar no chunk antigo ou nao acompanhar o jogador.
+        p.serverLevel().getChunkAt(origin);
+        double playerX = ax + 0.5, playerY = ay + 1.0, playerZ = az + 0.5;
+        double leaderX = ax + 3.5, leaderY = ay + 1.0, leaderZ = az + 0.5;
+        p.teleportTo(p.serverLevel(), playerX, playerY, playerZ, p.getYRot(), p.getXRot());
+        leader.teleportTo(leaderX, leaderY, leaderZ);
+        leader.setPos(leaderX, leaderY, leaderZ);
+        leader.setDeltaMovement(0.0, 0.0, 0.0);
         leader.setTarget(p);
         ClanService.addRepClan(p, -20);
         p.sendSystemMessage(Component.literal(leader.getName().getString() + ": \"Se quer meu lugar, tome-o a forca!\"").withStyle(c.color));

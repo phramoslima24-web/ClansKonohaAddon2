@@ -79,8 +79,16 @@ public final class DistrictGenerator {
 
     /** Reconstrói as estruturas padronizadas do bairro após uma invasão/evento. */
     public static void rebuildDistrict(ServerLevel level, District d) {
-        if (level == null || !level.hasChunksAt(new BlockPos(d.x, level.getMinBuildHeight(), d.z),
-                new BlockPos(d.x + District.W, level.getMinBuildHeight(), d.z + District.D))) return;
+        if (level == null) return;
+        // Se o jogador saiu e os chunks descarregaram, agenda a reconstrução.
+        // O tick normal do gerador continuará o trabalho quando a área carregar.
+        if (!level.hasChunksAt(new BlockPos(d.x, level.getMinBuildHeight(), d.z),
+                new BlockPos(d.x + District.W, level.getMinBuildHeight(), d.z + District.D))) {
+            d.stage = 0;
+            d.built = false;
+            ClanSavedData.get(level.getServer()).setDirty();
+            return;
+        }
         d.stage = 0;
         d.built = false;
         int guard = 0;
