@@ -167,6 +167,8 @@ public class ClanEvents {
     private static void track(Active a, Mob m) {
         if (m == null) return;
         m.getPersistentData().putString("ce_event", a.type.name());
+        if (a.type == Type.INVASAO || a.type == Type.ATAQUE_NUKENIN || a.type == Type.AJUDA)
+            m.getPersistentData().putBoolean("ce_invader", true);
         m.getPersistentData().putLong("ce_expire", a.level.getGameTime() + 6000);
         a.mobs.add(m.getUUID());
     }
@@ -235,6 +237,11 @@ public class ClanEvents {
             if (v != null) v.discard();
         }
         if (a.type == Type.DISPUTA && a.other != null) WARS.remove(key(a.clan, a.other));
+        if (a.type == Type.INVASAO || a.type == Type.ATAQUE_NUKENIN) {
+            ClanSavedData saved = ClanSavedData.get(lv.getServer());
+            District district = saved.districtOf(a.clan, lv.dimension().location().toString());
+            if (district != null) DistrictGenerator.rebuildDistrict(lv, district);
+        }
         if (success) {
             broadcast(lv, a, "Evento concluido com sucesso: " + title(a.type) + ".", ChatFormatting.GREEN);
             for (UUID id : a.present) {

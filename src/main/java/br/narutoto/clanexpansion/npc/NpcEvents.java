@@ -19,6 +19,7 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -68,6 +69,17 @@ public class NpcEvents {
         LivingEntity victim = e.getEntity();
         if (victim.level().isClientSide()) return;
         Entity src = e.getSource().getEntity();
+        // Jutsus/ataques de um jogador nunca ferem membros do proprio cla (inclusive dano em area).
+        if (src instanceof ServerPlayer attacker) {
+            PlayerProfile attackerProfile = ClanService.profile(attacker);
+            Clan attackerClan = attackerProfile.clan();
+            boolean activeLeaderDuel = victim instanceof Mob duelMob
+                    && attacker.getUUID().toString().equals(duelMob.getPersistentData().getString("ce_duel"));
+            if (!activeLeaderDuel && attackerClan != null && ClanRelations.clanOf(victim) == attackerClan) {
+                e.setCanceled(true);
+                return;
+            }
+        }
         // 1) membros de cla atacados chamam o cla inteiro para defender
         Clan vc = ClanRelations.clanOf(victim);
         if (vc != null && src instanceof LivingEntity attacker && attacker != victim && ClanRelations.clanOf(attacker) != vc) {
@@ -96,7 +108,16 @@ public class NpcEvents {
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent e) {
-        KillTracker.onDeath(e.getEntity(), e.getSource());
+        LivingEntity dead = e.getEntity();
+        Entity killer = e.getSource().getEntity();
+        // Recompensa individual por cada invasor morto; o marcador fica na entidade e evita farms duplicados.
+        if (dead instanceof Mob mob && mob.getPersistentData().getBoolean("ce_invader")
+                && !mob.getPersistentData().getBoolean("ce_invader_rewarded") && killer instanceof ServerPlayer player) {
+            mob.getPersistentData().putBoolean("ce_invader_rewarded", true);
+            ClanService.addFame(player, 50);
+            ClanService.addRepClan(player, 100);
+        }
+        KillTracker.onDeath(dead, e.getSource());
         if (e.getEntity() instanceof ServerPlayer p) {
             PlayerProfile pr = ClanService.profile(p);
             pr.duelActive = false;
@@ -104,4 +125,11 @@ public class NpcEvents {
             ClanService.dirty(p);
         }
     }
+    @SubscribeEvent
+    public void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && p.getPersistentData().contains("ce_duel_return_dim")) {
+            br.narutoto.clanexpansion.clan.Succession.returnFromArena(p);
+        }
+    }
+
 }

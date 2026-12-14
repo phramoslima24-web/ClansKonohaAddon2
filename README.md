@@ -102,3 +102,12 @@ NarutoTo_ClanExpansion/
 * **Tecnicas = pergaminhos originais.** Despertar do Sharingan/Byakugan continua sendo do NarutoTo; o addon exige isso para os nos avancados do Uchiha.
 * Bairros gerados em tempo de execucao (nao por datapack) para nao substituir arquivos do NarutoTo; sao construidos gradualmente quando ha jogador por perto.
 * Os NPCs originais `uchiha_npc_*`/`hyuga_npc` que ja nascem na vila tambem contam como membros do cla (hostilidade e extermínio).
+
+
+## Atualização: invasões e desafios de liderança
+
+* Jutsus/ataques de um jogador não causam dano aos NPCs do próprio clã.
+* Cada invasor marcado nos eventos de invasão, ataque nukenin e pedido de ajuda concede ao jogador que o derrotar +50 de fama mundial e +100 de reputação/confiança do clã.
+* Ao terminar invasão ou ataque nukenin, o bairro é reconstruído pelo gerador do addon (estruturas padronizadas do bairro). Isso restaura a construção do addon, não snapshots de alterações personalizadas feitas por jogadores.
+* `/clan desafiar` leva o desafiante e o líder NPC para uma arena isolada, com piso e paredes de bedrock. Vitória transfere a liderança e retorna o jogador; derrota mata o jogador, mantém o líder e retorna após o respawn.
+* A arena é criada em coordenadas remotas da mesma dimensão; não é uma dimensão separada.

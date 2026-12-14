@@ -77,6 +77,20 @@ public final class DistrictGenerator {
         return false;
     }
 
+    /** Reconstrói as estruturas padronizadas do bairro após uma invasão/evento. */
+    public static void rebuildDistrict(ServerLevel level, District d) {
+        if (level == null || !level.hasChunksAt(new BlockPos(d.x, level.getMinBuildHeight(), d.z),
+                new BlockPos(d.x + District.W, level.getMinBuildHeight(), d.z + District.D))) return;
+        d.stage = 0;
+        d.built = false;
+        int guard = 0;
+        while (!d.built && guard++ < TOTAL_TASKS + 2) {
+            step(level, d);
+            if (d.stage >= TOTAL_TASKS) d.built = true;
+        }
+        ClanSavedData.get(level.getServer()).setDirty();
+    }
+
     /** Forca a geracao imediata de tudo (comando de administrador). */
     public static void buildAllNow(ServerLevel level, District d) {
         int guard = 0;

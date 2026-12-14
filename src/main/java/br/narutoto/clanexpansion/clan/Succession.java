@@ -10,6 +10,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 
 import java.util.List;
@@ -85,8 +91,25 @@ public final class Succession {
         if (leader == null) { ClanService.tell(p, "Aproxime-se do lider do cla (20 blocos) para desafia-lo.", ChatFormatting.YELLOW); return; }
         leader.setHealth(leader.getMaxHealth());
         leader.getPersistentData().putString("ce_duel", p.getUUID().toString());
-        leader.setTarget(p);
         pr.duelActive = true;
+        // Arena isolada no mesmo mundo/dimensao, com piso e paredes de bedrock.
+        var data = p.getPersistentData();
+        data.putString("ce_duel_return_dim", p.level().dimension().location().toString());
+        data.putDouble("ce_duel_return_x", p.getX()); data.putDouble("ce_duel_return_y", p.getY());
+        data.putDouble("ce_duel_return_z", p.getZ());
+        int ax = 300000 + Math.floorMod(p.getUUID().hashCode(), 100000);
+        int az = 300000 + Math.floorMod((int)(p.getUUID().getMostSignificantBits() >>> 16), 100000);
+        int ay = Math.max(p.serverLevel().getMinBuildHeight() + 5, Math.min(120, p.serverLevel().getMaxBuildHeight() - 10));
+        BlockPos origin = new BlockPos(ax, ay, az);
+        for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) {
+            for (int y = 0; y <= 6; y++) {
+                boolean edge = Math.abs(x) == 10 || Math.abs(z) == 10;
+                p.serverLevel().setBlock(origin.offset(x, y, z), edge || y == 0 ? Blocks.BEDROCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        p.teleportTo(p.serverLevel(), ax + 0.5, ay + 1, az + 0.5, p.getYRot(), p.getXRot());
+        leader.teleportTo(ax + 3.5, ay + 1, az + 0.5);
+        leader.setTarget(p);
         ClanService.addRepClan(p, -20);
         p.sendSystemMessage(Component.literal(leader.getName().getString() + ": \"Se quer meu lugar, tome-o a forca!\"").withStyle(c.color));
     }
@@ -97,6 +120,21 @@ public final class Succession {
         ClanSavedData d = ClanService.data(p);
         d.setLeader(c, "", ""); // cargo vago -> evita dois lideres
         becomeLeader(p, c, "vencendo o duelo");
+        returnFromArena(p);
+    }
+
+    /** Devolve o desafiante ao local/dimensao de origem após vitória ou derrota. */
+    public static void returnFromArena(ServerPlayer p) {
+        var tag = p.getPersistentData();
+        if (!tag.contains("ce_duel_return_dim")) return;
+        try {
+            ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(tag.getString("ce_duel_return_dim")));
+            ServerLevel destination = p.server.getLevel(key);
+            if (destination != null) p.teleportTo(destination, tag.getDouble("ce_duel_return_x"),
+                    tag.getDouble("ce_duel_return_y"), tag.getDouble("ce_duel_return_z"), p.getYRot(), p.getXRot());
+        } catch (Throwable ignored) { }
+        tag.remove("ce_duel_return_dim"); tag.remove("ce_duel_return_x");
+        tag.remove("ce_duel_return_y"); tag.remove("ce_duel_return_z");
     }
 
     /** Lider NPC morreu: cargo fica vago por um tempo (jogadores podem assumir); depois um Subchefe 3 assume. */
