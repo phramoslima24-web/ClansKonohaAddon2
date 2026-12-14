@@ -43,7 +43,10 @@ public final class DistrictGenerator {
             District d = all[(cursor + n) % all.length];
             if (d.built) continue;
             ServerLevel level = level(server, d);
-            if (level == null || !playerNear(level, d)) continue;
+            if (level == null) continue;
+            // Reconstrucao/build nao depende de jogador por perto: basta os chunks
+            // do bairro estarem carregados. Assim o trabalho pendente continua
+            // quando a regiao voltar a carregar, mesmo sem jogador no raio ativo.
             BlockPos a = new BlockPos(d.x, level.getMinBuildHeight(), d.z);
             BlockPos b = new BlockPos(d.x + District.W, level.getMinBuildHeight(), d.z + District.D);
             if (!level.hasChunksAt(a, b)) continue;
@@ -51,7 +54,11 @@ public final class DistrictGenerator {
             try {
                 step(level, d);
             } catch (Throwable t) {
-                d.stage++; // nao travar a fila por causa de uma tarefa com erro
+                // Nao avancar o estagio em caso de erro: isso marcaria como
+                // reconstruido um bairro cuja casa/portao ainda esta faltando.
+                System.err.println("[NarutoTo ClanExpansion] Falha ao construir/reconstruir bairro "
+                        + d.clan.id + " (stage " + d.stage + "): " + t.getMessage());
+                continue;
             }
             if (d.stage >= TOTAL_TASKS) {
                 d.built = true;
@@ -80,8 +87,8 @@ public final class DistrictGenerator {
     /** Reconstrói as estruturas padronizadas do bairro após uma invasão/evento. */
     public static void rebuildDistrict(ServerLevel level, District d) {
         if (level == null) return;
-        // Se o jogador saiu e os chunks descarregaram, agenda a reconstrução.
-        // O tick normal do gerador continuará o trabalho quando a área carregar.
+        // Se os chunks descarregaram, agenda a reconstrução. O tick do gerador
+        // continua assim que esses chunks voltarem a carregar, sem exigir jogador perto.
         if (!level.hasChunksAt(new BlockPos(d.x, level.getMinBuildHeight(), d.z),
                 new BlockPos(d.x + District.W, level.getMinBuildHeight(), d.z + District.D))) {
             d.stage = 0;

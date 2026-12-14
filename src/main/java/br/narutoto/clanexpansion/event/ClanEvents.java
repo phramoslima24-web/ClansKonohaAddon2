@@ -237,7 +237,10 @@ public class ClanEvents {
             if (v != null) v.discard();
         }
         if (a.type == Type.DISPUTA && a.other != null) WARS.remove(key(a.clan, a.other));
-        if (a.type == Type.INVASAO || a.type == Type.ATAQUE_NUKENIN) {
+        // Todo evento de combate pode deixar estruturas danificadas. Ao encerrar
+        // (principalmente quando todos os inimigos foram derrotados), restaura o bairro.
+        if (a.type == Type.INVASAO || a.type == Type.ATAQUE_NUKENIN
+                || a.type == Type.DISPUTA || a.type == Type.TORNEIO || a.type == Type.AJUDA) {
             ClanSavedData saved = ClanSavedData.get(lv.getServer());
             District district = saved.districtOf(a.clan, lv.dimension().location().toString());
             if (district != null) DistrictGenerator.rebuildDistrict(lv, district);
